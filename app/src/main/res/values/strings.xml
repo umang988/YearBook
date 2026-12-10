@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Birthdays</string>
+    <string name="channel_name">Reminders</string>
+    <string name="channel_description">A note on the day, and ahead of time if you choose.</string>
+    <string name="heart_channel_name">Heart friends</string>
+    <string name="heart_channel_description">Reminders for your heart friends, so you never miss their day.</string>
+</resources>

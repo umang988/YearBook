@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A pink smiley blob in a striped party hat, with a star and a heart. Safe zone: radius 33 round 54,54. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- face -->
+    <path
+        android:fillColor="#F6A9C1"
+        android:pathData="M52,43.2C62.6,42.6 71.4,51 71,62.2C70.6,73 62,81.4 51.6,80.9C41.2,80.5 32.9,72.4 33.1,61.8C33.3,51.4 41.6,43.7 52,43.2Z" />
+    <!-- cheeks -->
+    <path
+        android:fillColor="#FF7FA6"
+        android:fillAlpha="0.55"
+        android:pathData="M39.6,66.1a2.9,1.86 0,1 0,5.8 0a2.9,1.86 0,1 0,-5.8 0M58.6,66.1a2.9,1.86 0,1 0,5.8 0a2.9,1.86 0,1 0,-5.8 0" />
+    <!-- happy eyes and smile -->
+    <path
+        android:strokeColor="#2D2638"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M44.15,60.76Q47.04,56.63 49.93,60.76M54.07,60.76Q56.96,56.63 59.85,60.76M44.98,65.3Q52,71.91 59.02,65.3" />
+    <!-- party hat, tipped to one side -->
+    <group
+        android:pivotX="22"
+        android:pivotY="48"
+        android:rotation="15"
+        android:scaleX="0.4"
+        android:scaleY="0.4"
+        android:translateX="36"
+        android:translateY="-3">
+        <path
+            android:fillColor="#A9CFF2"
+            android:strokeColor="#A9CFF2"
+            android:strokeWidth="3"
+            android:strokeLineJoin="round"
+            android:pathData="M5,48L39,48L22,8Z" />
+        <path
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="3.2"
+            android:strokeLineCap="round"
+            android:pathData="M13.5,28L30.5,28M9.5,38L34.5,38" />
+        <path
+            android:fillColor="#F6A9C1"
+            android:strokeColor="#F6A9C1"
+            android:strokeWidth="3"
+            android:strokeLineJoin="round"
+            android:pathData="M3,49q4.75,-5 9.5,0q4.75,-5 9.5,0q4.75,-5 9.5,0q4.75,-5 9.5,0" />
+        <path
+            android:fillColor="#FCD86B"
+            android:pathData="M16,7a6,6 0,1 0,12 0a6,6 0,1 0,-12 0" />
+    </group>
+    <!-- star and heart -->
+    <path
+        android:fillColor="#A797E8"
+        android:pathData="M33.5,35.2l1.3,2.8 3,0.35 -2.2,2.1 0.6,3 -2.7,-1.55 -2.7,1.55 0.6,-3 -2.2,-2.1 3,-0.35z" />
+    <path
+        android:fillColor="#E86E99"
+        android:pathData="M76,48.5s-3.5,-2.3 -4.65,-4.5A2.5,2.5 0,0 1,76 41a2.5,2.5 0,0 1,4.65 3c-1.15,2.2 -4.65,4.5 -4.65,4.5z" />
+</vector>
