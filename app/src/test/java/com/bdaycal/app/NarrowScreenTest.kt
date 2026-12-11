@@ -15,6 +15,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import com.bdaycal.app.data.Birthday
 import com.bdaycal.app.data.Favorite
 import com.bdaycal.app.data.Kind
+import com.bdaycal.app.data.Release
 import com.bdaycal.app.data.ReminderSettings
 import com.bdaycal.app.data.ThemeMode
 import com.bdaycal.app.domain.upcomingList
@@ -26,6 +27,7 @@ import com.bdaycal.app.ui.edit.EditForm
 import com.bdaycal.app.ui.edit.EditState
 import com.bdaycal.app.ui.home.UpcomingContent
 import com.bdaycal.app.ui.settings.SettingsContent
+import com.bdaycal.app.ui.settings.UpdateState
 import com.bdaycal.app.ui.theme.BirthdaysTheme
 import org.junit.Before
 import org.junit.Rule
@@ -75,11 +77,15 @@ class NarrowScreenTest {
         EditForm(s, today, { s = it }, {}, {}, {})
     }
 
+    /** With a new version on offer, so the pink update box and its notes are laid out at narrow widths too. */
     @Composable
     private fun Settings() = SettingsContent(
-        ReminderSettings(daysBefore = setOf(1)), theme = ThemeMode.SYSTEM, notificationsAllowed = true, version = "1.0",
+        ReminderSettings(daysBefore = setOf(1)), theme = ThemeMode.SYSTEM, notificationsAllowed = true, version = "1.7",
         snackbar = remember { SnackbarHostState() }, onBack = {}, onChange = {}, onTheme = {},
         onAllowNotifications = {}, onImport = {},
+        update = UpdateState.Available(
+            Release("12.10.3", "https://example.invalid/birthdays-12.10.3.apk", 1_900_000, "- The notes written on the version's GitHub release show here.\n- Up to eight lines of them."),
+        ),
     )
 
     @Test fun add() = snap("narrow360_add") { NewForm() }
@@ -113,6 +119,10 @@ class NarrowScreenTest {
 
     @Config(qualifiers = "w320dp-h720dp-xxhdpi")
     @Test fun settings320() = snap("narrow320_settings") { Settings() }
+
+    // Tall enough to show App updates at the bottom.
+    @Config(qualifiers = "w320dp-h1320dp-xxhdpi")
+    @Test fun settingsUpdate320() = snap("narrow320_settings_update") { Settings() }
 
     @Config(qualifiers = "w320dp-h720dp-xxhdpi")
     @Test fun calendar320() = snap("narrow320_calendar") {

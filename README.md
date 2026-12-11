@@ -2,6 +2,8 @@
 
 A calendar for birthdays, anniversaries and remembrance days on Android. Kotlin, Jetpack Compose, Material 3, Room.
 
+**Version 1.7** · Android 8.0 or later · [Download the APK](https://github.com/umang988/YearBook/releases/latest)
+
 - **Occasions:** birthday, marriage anniversary, engagement anniversary, death anniversary, or Other with your own name for it (for example Graduation). Anniversaries get a little heart or ring after the name, Other gets a star, and a remembrance shows a flower instead of a face.
 - **Faces:** everyone gets a drawn face on a pastel blob: sweet, happy, wink, lashes, grin or in love, in one of seven colours. New entries pick one from the name until you choose.
 - **Upcoming:** a big pink card for the next date, with bunting and a countdown, then a lavender box for everyone else under their date. On the day the card says "Today!", the face gets a party hat, and confetti falls once.
@@ -14,6 +16,11 @@ A calendar for birthdays, anniversaries and remembrance days on Android. Kotlin,
 - **Death anniversaries** are kept quiet. There's no confetti or party hat, and the notification reads "Remembering Nanaji today".
 - **Import from contacts:** brings in the birthdays, anniversaries and custom-labelled dates saved in your phone's contacts, and skips any already added.
 - 29 February dates fall on 28 February in non-leap years.
+- **App updates:** each time Settings opens, it looks for the newest [release](https://github.com/umang988/YearBook/releases) on GitHub. When there's a newer version, the box at the bottom turns pink and says **Update now**, with what's new under it. A tap downloads the APK and opens Android's installer, which asks before updating; the first time, Android asks you to allow installs from this app. Your dates and reminders are kept.
+
+## Privacy
+
+Your dates stay on the phone, in the app's own database. The app goes online only for App updates: it reads the latest release on GitHub and downloads its APK. That needs the internet permission, and installing needs Android's "Install unknown apps" permission for this app, which Android asks for the first time.
 
 ## Build
 
@@ -30,7 +37,7 @@ Install on a phone with USB debugging on:
 adb install -r app/build/outputs/apk/release/app-release.apk
 ```
 
-The release build is signed with the debug key so you can sideload it. Use a real signing key before publishing to the Play Store.
+The release build is signed with the debug key so you can sideload it. Use a real signing key before publishing to the Play Store. Android only updates an app with an APK signed by the same key, so releases must be built on the computer whose debug key signed the copies already installed.
 
 ## Versions
 
@@ -40,8 +47,21 @@ The version is set in [`app/build.gradle.kts`](app/build.gradle.kts) and shown a
 - `versionName` raises the minor number for a new feature or a visible change (1.6 → 1.7), and the patch number for a release with only fixes (1.7 → 1.7.1).
 - Each version is one commit titled like `Birthdays 1.7 (build 8)`, tagged `v1.7`.
 
+To publish a version so phones can update to it from Settings:
+
+```sh
+./gradlew assembleRelease
+git commit -am "Birthdays 1.7 (build 8)"   # the message body becomes "What's new" in the app
+git tag -a v1.7 -m "Birthdays 1.7 (build 8)"
+git push --follow-tags
+powershell -ExecutionPolicy Bypass -File scripts/publish-release.ps1
+```
+
+[`scripts/publish-release.ps1`](scripts/publish-release.ps1) creates the GitHub release for the tag and attaches the APK as `birthdays-<version>.apk`. The app compares the tag with its own `versionName`, so a version that is only tagged, with no release, never reaches phones.
+
 | Version | What changed |
 |---|---|
+| 1.7 (build 8) | Settings → App updates: finds a newer version on GitHub and installs it. |
 | 1.6 (build 7) | Star and heart friends. Heart friends are always reminded, with a second nudge at 7 pm on the day. |
 | 1.5 | Favourites (database version 4). |
 | 1.4 | Wedding and engagement faces. A new entry starts with a random face and colour. |
@@ -62,7 +82,7 @@ Room exports each schema version to `app/schemas/`. Version 2 added the `kind` a
 ./gradlew testDebugUnitTest
 ```
 
-This runs the date, wording, reminder, contact-import and migration tests. It also renders every screen with Robolectric into `app/build/screenshots/`, so you can review the UI without a device. The current renders are in [docs/screenshots](docs/screenshots).
+This runs the date, wording, reminder, contact-import, migration and app-update tests. It also renders every screen with Robolectric into `app/build/screenshots/`, so you can review the UI without a device. The current renders are in [docs/screenshots](docs/screenshots).
 
 ## Design
 

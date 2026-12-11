@@ -26,6 +26,7 @@ import com.bdaycal.app.data.Birthday
 import com.bdaycal.app.data.Face
 import com.bdaycal.app.data.Favorite
 import com.bdaycal.app.data.Kind
+import com.bdaycal.app.data.Release
 import com.bdaycal.app.data.ReminderSettings
 import com.bdaycal.app.data.ThemeMode
 import com.bdaycal.app.domain.upcomingList
@@ -40,6 +41,7 @@ import com.bdaycal.app.ui.edit.EditState
 import com.bdaycal.app.ui.home.UpcomingContent
 import com.bdaycal.app.ui.settings.ReminderTimePicker
 import com.bdaycal.app.ui.settings.SettingsContent
+import com.bdaycal.app.ui.settings.UpdateState
 import androidx.compose.material3.rememberTimePickerState
 import com.bdaycal.app.ui.theme.BirthdaysTheme
 import org.junit.Before
@@ -318,6 +320,34 @@ class ScreenshotTest {
         MainScaffold(Tab.Calendar, {}, {}, remember { SnackbarHostState() }) {
             CalendarContent(loved, today, {}, Modifier.fillMaxSize())
         }
+    }
+
+    // App updates sits at the bottom of Settings, so these render the whole page.
+    private val nextVersion = Release(
+        "1.8", "https://example.invalid/birthdays-1.8.apk", 1_900_000,
+        "- The notes written on the version's GitHub release show here.\n- Up to eight lines of them.",
+    )
+
+    @Composable
+    private fun SettingsWithUpdate(update: UpdateState) = SettingsContent(
+        ReminderSettings(daysBefore = setOf(1)), theme = ThemeMode.SYSTEM, notificationsAllowed = true, version = "1.7",
+        snackbar = remember { SnackbarHostState() }, onBack = {}, onChange = {}, onTheme = {},
+        onAllowNotifications = {}, onImport = {}, update = update,
+    )
+
+    @Config(qualifiers = "w400dp-h1180dp-xhdpi")
+    @Test fun settingsUpdateAvailable() = snap("34_settings_update") { SettingsWithUpdate(UpdateState.Available(nextVersion)) }
+
+    @Config(qualifiers = "w400dp-h1180dp-xhdpi")
+    @Test fun settingsUpdateDownloadingDark() = snap("35_settings_update_downloading_dark", dark = true) {
+        SettingsWithUpdate(UpdateState.Downloading(nextVersion, 0.42f))
+    }
+
+    @Config(qualifiers = "w400dp-h1180dp-xhdpi")
+    @Test fun settingsUpdateFailed() = snap("36_settings_update_failed") {
+        SettingsWithUpdate(
+            UpdateState.Failed("Couldn't reach GitHub to look for a new version. Check the internet, then tap to try again."),
+        )
     }
 
     @Test fun settingsHeartNote() = snap("33_settings_reminders_off") {

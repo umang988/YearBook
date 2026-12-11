@@ -50,13 +50,18 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.bdaycal.app.data.Release
 import com.bdaycal.app.data.ReminderSettings
 import com.bdaycal.app.data.ThemeMode
 import com.bdaycal.app.ui.components.Bar
@@ -83,6 +88,8 @@ import com.bdaycal.app.ui.theme.Type
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.util.Locale
+import kotlin.math.roundToInt
 
 private val leadOptions = listOf(1 to "The day before", 3 to "3 days before", 7 to "A week before")
 
@@ -105,6 +112,9 @@ fun SettingsContent(
     onTheme: (ThemeMode) -> Unit,
     onAllowNotifications: () -> Unit,
     onImport: () -> Unit,
+    /** Null leaves the App updates section out. */
+    update: UpdateState? = null,
+    onUpdate: () -> Unit = {},
 ) {
     val paper = LocalPaper.current
     var pickTime by remember { mutableStateOf(false) }
@@ -243,6 +253,12 @@ fun SettingsContent(
                         )
                     }
                     Spacer(Modifier.width(14.dp))
+                }
+            }
+
+            if (update != null) {
+                Section("App updates") {
+                    UpdateBox(update, current = version, onClick = onUpdate)
                 }
             }
 
@@ -415,6 +431,103 @@ private fun MiniNotebook(paper: Paper, modifier: Modifier = Modifier) {
         }
     }
 }
+
+/**
+ * Looking for a new version and fetching it. The box reads as what a tap will do next, and turns pink
+ * like the big card while a new version is on offer.
+ */
+@Composable
+private fun UpdateBox(state: UpdateState, current: String, onClick: () -> Unit) {
+    val paper = LocalPaper.current
+    val (title, detail) = when (state) {
+        UpdateState.Checking -> "Looking for updates…" to "Asking GitHub if there's a newer version."
+        UpdateState.UpToDate -> "Check for updates" to "You have the newest version, $current."
+        is UpdateState.Available -> {
+            val size = megabytes(state.release)?.let { " ($it)" }.orEmpty()
+            "Update now" to "Version ${state.release.version} is ready$size. You have $current. Your dates and reminders stay as they are."
+        }
+        is UpdateState.Downloading -> {
+            val done = state.progress?.let { "${(it * 100).roundToInt()}%" } ?: "Starting"
+            "Downloading ${state.release.version}" to done + megabytes(state.release)?.let { " of $it" }.orEmpty()
+        }
+        is UpdateState.Downloaded ->
+            "Install ${state.release.version}" to "Tap Update on the screen Android shows. If it closed, tap here."
+        is UpdateState.Failed -> (if (state.release != null) "Update now" else "Check for updates") to state.message
+    }
+    val offered = state is UpdateState.Available || state is UpdateState.Downloading || state is UpdateState.Downloaded
+    val working = state is UpdateState.Checking || state is UpdateState.Downloading
+    Bar(
+        seed = 34f,
+        color = if (offered) Kawaii.Card else paper.bar,
+        minHeight = 60.dp,
+        onClick = if (working) null else onClick,
+        onClickLabel = title,
+    ) {
+        Spacer(Modifier.width(14.dp))
+        Drawn.Update(
+            arrow = if (offered) Color.White else paper.sheet,
+            fill = if (offered) Kawaii.Flame else Kawaii.Star,
+            fresh = state is UpdateState.Available,
+        )
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f).padding(vertical = 10.dp)) {
+            Text(title, style = Type.name, color = if (offered) Kawaii.CardInk else paper.barInk)
+            Text(
+                detail,
+                style = Type.line,
+                color = when {
+                    state is UpdateState.Failed -> paper.error
+                    offered -> Kawaii.CardSoft
+                    else -> paper.barSoft
+                },
+            )
+            if (state is UpdateState.Downloading) {
+                Spacer(Modifier.height(8.dp))
+                ProgressPill(state.progress ?: 0f)
+            }
+        }
+        Spacer(Modifier.width(14.dp))
+    }
+    if (state is UpdateState.Available && state.release.notes.isNotBlank()) {
+        Column(Modifier.fillMaxWidth().padding(top = 10.dp, start = 8.dp, end = 8.dp)) {
+            Text("What's new", style = Type.label.copy(fontSize = 14.sp), color = paper.label)
+            Text(
+                state.release.notes,
+                style = Type.small,
+                color = paper.ink.copy(alpha = 0.85f),
+                maxLines = 8,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+    Text(
+        "Only this goes online, to ask GitHub for a new version. Your dates never leave the phone.",
+        style = Type.small,
+        color = paper.ink.copy(alpha = 0.8f),
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp, start = 8.dp, end = 8.dp),
+    )
+}
+
+/** A hand-cut pill filling up in pink as the download comes in. */
+@Composable
+private fun ProgressPill(progress: Float) {
+    val shape = remember { WonkyPillShape(41f) }
+    val done = progress.coerceIn(0f, 1f)
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(10.dp)
+            .semantics { progressBarRangeInfo = ProgressBarRangeInfo(done, 0f..1f) }
+            .clip(shape)
+            .background(Color.White.copy(alpha = 0.75f)),
+    ) {
+        Box(Modifier.fillMaxHeight().fillMaxWidth(done).background(Kawaii.Flame))
+    }
+}
+
+/** "1.8 MB", or null when GitHub did not give the size. */
+private fun megabytes(release: Release): String? =
+    release.apkSize.takeIf { it > 0 }?.let { String.format(Locale.ROOT, "%.1f MB", it / 1_048_576.0) }
 
 /** A lilac heading over its box. */
 @Composable

@@ -1,6 +1,7 @@
 package com.bdaycal.app.ui
 
 import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -49,12 +50,15 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.bdaycal.app.data.GitHubReleases
+import com.bdaycal.app.data.installIntent
 import com.bdaycal.app.ui.calendar.CalendarContent
 import com.bdaycal.app.ui.components.Drawn
 import com.bdaycal.app.ui.components.NotebookPage
@@ -69,6 +73,7 @@ import com.bdaycal.app.ui.edit.EditState
 import com.bdaycal.app.ui.edit.EditStateSaver
 import com.bdaycal.app.ui.home.UpcomingContent
 import com.bdaycal.app.ui.settings.SettingsContent
+import com.bdaycal.app.ui.settings.UpdateViewModel
 import com.bdaycal.app.ui.theme.Kawaii
 import com.bdaycal.app.ui.theme.LocalPaper
 import com.bdaycal.app.ui.theme.fredoka
@@ -349,6 +354,21 @@ private fun SettingsRoute(vm: BdayViewModel, onBack: () -> Unit) {
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }
             .getOrNull().orEmpty()
     }
+    // Looks on GitHub for a newer version each time Settings opens.
+    val updates = viewModel {
+        UpdateViewModel(GitHubReleases(context.applicationContext.cacheDir, userAgent = "Birthdays/$version"), version)
+    }
+    // A downloaded update goes straight to Android's installer, which asks before replacing the app.
+    val apk = updates.install
+    LaunchedEffect(apk) {
+        if (apk == null) return@LaunchedEffect
+        try {
+            context.startActivity(installIntent(context, apk))
+        } catch (_: ActivityNotFoundException) {
+            scope.launch { snackbar.showSnackbar("This phone has no app that can install updates.") }
+        }
+        updates.installerOpened()
+    }
     SettingsContent(
         settings = settings,
         theme = theme,
@@ -360,6 +380,8 @@ private fun SettingsRoute(vm: BdayViewModel, onBack: () -> Unit) {
         onTheme = vm::setTheme,
         onAllowNotifications = notifications.ask,
         onImport = importContacts,
+        update = updates.state,
+        onUpdate = updates::onTap,
     )
 }
 

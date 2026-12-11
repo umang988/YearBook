@@ -419,6 +419,14 @@ object Drawn {
         drawPath(svg("M12 8v4.6l3 1.8"), hands, style = Stroke(2.2f, cap = StrokeCap.Round))
     }
 
+    /** A down arrow into a tray on a blob. [fresh] adds a sparkle: a new version is waiting. */
+    @Composable
+    fun Update(arrow: Color, fill: Color = Kawaii.Star, fresh: Boolean = false, size: Dp = 22.dp) = Glyph(size) {
+        drawCircle(fill, 9.2f, Offset(12f, 12.6f))
+        strokeSvg("M12 7.8v6.4M9 11.3l3 3 3-3M8.7 17.4h6.6", arrow, 2.2f)
+        if (fresh) fillSvg("M20.3 .6c.3 2.2 1.1 3.1 3.4 3.4-2.3.3-3.1 1.2-3.4 3.4-.3-2.2-1.1-3.1-3.4-3.4 2.3-.3 3.1-1.2 3.4-3.4z", Kawaii.Sun)
+    }
+
     @Composable
     fun Contacts(size: Dp = 22.dp) = Glyph(size) {
         drawCircle(Kawaii.Star, 3.7f, Offset(11f, 8.6f))
