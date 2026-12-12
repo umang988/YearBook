@@ -14,8 +14,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // Raise both for every APK that differs from the last one: see "Versions" in README.md.
-        versionCode = 8
-        versionName = "1.7"
+        versionCode = 9
+        versionName = "1.8"
     }
 
     buildTypes {

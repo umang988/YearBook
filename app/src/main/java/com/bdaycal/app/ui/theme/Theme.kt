@@ -21,6 +21,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.bdaycal.app.R
 
@@ -45,7 +46,7 @@ data class Paper(
     val bar: Color,
     val barInk: Color,
     val barSoft: Color,
-    /** Countdown numbers. */
+    /** Countdown numbers on the list: raspberry pink in light mode, soft pink in dark. */
     val num: Color,
     val error: Color,
     val dark: Boolean,
@@ -62,7 +63,7 @@ val LightPaper = Paper(
     bar = Color(0xFFD5CCF6),
     barInk = Color(0xFF3E3557),
     barSoft = Color(0xFF4E4370),
-    num = Color(0xFF6A55B8),
+    num = Color(0xFFC93673),
     error = Color(0xFFB4235A),
     dark = false,
 )
@@ -118,6 +119,8 @@ object Kawaii {
     val Flame = Color(0xFFFF8FB5)
     /** Badges for anniversaries and occasions. */
     val Rose = Color(0xFFE86E99)
+    /** A deeper pink for countdown numbers on light lavender and on pink: Rose is too pale to read there. */
+    val Raspberry = Color(0xFFC93673)
     /** Sparkles and the pompom on the party hat. */
     val Sun = Color(0xFFFCD86B)
     /** Star friends: a gold star sticker on a butter paper layer. */
@@ -188,6 +191,15 @@ object Type {
     val heroLine = nunito(15, 20, FontWeight.ExtraBold)
     val days = fredoka(20, 22, FontWeight.Bold)
     val daysUnit = nunito(11, 13, FontWeight.ExtraBold)
+    /** "days to go" under the big number on the next-date card. */
+    val countdownSmallUnit = fredoka(16, 20)
+    /** The little calendar page on each row, and its bigger copy on the next-date card. */
+    val pageMonth = nunito(9, 15, FontWeight.Black).copy(letterSpacing = 0.1.em)
+    val pageDay = fredoka(20, 23, FontWeight.Bold)
+    val pageWeekday = nunito(9, 11, FontWeight.ExtraBold)
+    val pageMonthBig = nunito(11, 19, FontWeight.Black).copy(letterSpacing = 0.1.em)
+    val pageDayBig = fredoka(28, 30, FontWeight.Bold)
+    val pageWeekdayBig = nunito(11, 13, FontWeight.ExtraBold)
     val field = nunito(16, 22)
     val button = fredoka(17, 22)
     val bigButton = fredoka(18, 22, FontWeight.Bold)

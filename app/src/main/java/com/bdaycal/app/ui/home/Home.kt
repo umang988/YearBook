@@ -46,9 +46,11 @@ import com.bdaycal.app.domain.milestone
 import com.bdaycal.app.domain.occasion
 import com.bdaycal.app.ui.components.BoxLabel
 import com.bdaycal.app.ui.components.CloudTitle
+import com.bdaycal.app.ui.components.CalendarPage
 import com.bdaycal.app.ui.components.ConfettiBurst
 import com.bdaycal.app.ui.components.Doodle
 import com.bdaycal.app.ui.components.DoodleLayer
+import com.bdaycal.app.ui.components.DottedRule
 import com.bdaycal.app.ui.components.Drawn
 import com.bdaycal.app.ui.components.FaceAvatar
 import com.bdaycal.app.ui.components.FavoriteFloaters
@@ -177,21 +179,17 @@ private fun Header(
     }
 }
 
-/** One date's label, then a bar for each person on it. */
+/** A bar for each person on one date. Each bar carries the date itself, on a little calendar page. */
 @Composable
 private fun DayGroup(date: LocalDate, list: List<Upcoming>, onOpen: (Upcoming) -> Unit) {
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        BoxLabel(date.longDay(), Modifier.semantics { heading() })
-        Spacer(Modifier.height(6.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            list.forEach { item ->
-                val b = item.birthday
-                val line = item.years?.let { b.milestone(it) } ?: b.occasion()
-                PersonBar(
-                    b, line, onClick = { onOpen(item) }, days = item.daysUntil,
-                    description = "${b.name}, $line, in ${item.daysUntil} ${if (item.daysUntil == 1) "day" else "days"}",
-                )
-            }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        list.forEach { item ->
+            val b = item.birthday
+            val line = item.years?.let { b.milestone(it) } ?: b.occasion()
+            PersonBar(
+                b, line, onClick = { onOpen(item) }, days = item.daysUntil, date = date,
+                description = "${b.name}, $line, ${date.longDay()}, in ${item.daysUntil} ${if (item.daysUntil == 1) "day" else "days"}",
+            )
         }
     }
 }
@@ -207,9 +205,10 @@ private fun names(group: List<Upcoming>): String {
 }
 
 /**
- * The next date, as a big hand-cut pink card on a lilac sheet, with bunting along the top and a
- * countdown. On the day itself: a party hat and confetti. Remembrance days stay quiet: no
- * bunting, hat or confetti.
+ * The next date, as a big hand-cut pink card on a lilac sheet, with bunting along the top. Everything
+ * is inside the card: under the name, the countdown (or "Tomorrow!", or "Today!"), a dotted line and
+ * a calendar page with the date. On the day itself: a party hat and confetti. Remembrance days stay
+ * quiet: no bunting, hat, sparkles or confetti.
  */
 @Composable
 fun NextCard(
@@ -219,7 +218,6 @@ fun NextCard(
     onOpen: (Upcoming) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val paper = LocalPaper.current
     val first = group.first()
     val b = first.birthday
     val days = first.daysUntil
@@ -232,24 +230,6 @@ fun NextCard(
     val loved = motif.isFavorite
 
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        if (isToday) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.semantics { heading() }) {
-                if (party) FavoriteSticker(motif, size = 18.dp, rotation = -14f)
-                if (party) Drawn.Sparkle()
-                Text(
-                    if (party) "Today!" else "Today",
-                    style = Type.todayBig,
-                    color = paper.label,
-                    modifier = Modifier.padding(horizontal = 8.dp),
-                )
-                if (party) Drawn.Sparkle()
-                if (party) FavoriteSticker(motif, size = 18.dp, rotation = 14f)
-            }
-        } else {
-            BoxLabel(first.date.longDay(), Modifier.semantics { heading() })
-        }
-        Spacer(Modifier.height(8.dp))
-
         Box(
             Modifier
                 .fillMaxWidth()
@@ -291,18 +271,35 @@ fun NextCard(
                         textAlign = TextAlign.Center,
                     )
                 }
-                when {
-                    days == 1 -> Text(
-                        "Tomorrow!",
-                        style = fredoka(34, 42, FontWeight.Bold),
-                        color = Kawaii.CloudInk,
-                        modifier = Modifier.padding(top = 6.dp),
-                    )
-                    days > 1 -> Row(Modifier.padding(top = 8.dp)) {
-                        Text("$days", style = Type.countdown, color = Kawaii.CloudInk, modifier = Modifier.alignByBaseline())
-                        Spacer(Modifier.width(8.dp))
-                        Text("days to go", style = Type.countdownUnit, color = Kawaii.CloudInk, modifier = Modifier.alignByBaseline())
+                // When: the countdown, a dotted line, then the date on a calendar page.
+                Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(
+                        Modifier.weight(1f, fill = false).semantics { heading() },
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        when {
+                            isToday -> Row(verticalAlignment = Alignment.CenterVertically) {
+                                if (party) Drawn.Sparkle(16.dp)
+                                Text(
+                                    if (party) "Today!" else "Today",
+                                    style = Type.todayBig,
+                                    color = Kawaii.CloudInk,
+                                    maxLines = 1,
+                                    modifier = Modifier.padding(horizontal = 3.dp),
+                                )
+                                if (party) Drawn.Sparkle(16.dp)
+                            }
+                            days == 1 -> Text("Tomorrow!", style = Type.todayBig, color = Kawaii.CloudInk, maxLines = 1)
+                            else -> {
+                                Text("$days", style = Type.countdown, color = Kawaii.CloudInk, maxLines = 1)
+                                Text("days to go", style = Type.countdownSmallUnit, color = Kawaii.CloudInk, maxLines = 1)
+                            }
+                        }
                     }
+                    Spacer(Modifier.width(12.dp))
+                    DottedRule(Kawaii.Wind, 58.dp, step = 7.dp)
+                    Spacer(Modifier.width(12.dp))
+                    CalendarPage(first.date, seed = 71f, big = true)
                 }
             }
             FavoriteSticker(motif, Modifier.align(Alignment.TopEnd).offset(x = 10.dp, y = (-16).dp), size = 40.dp, rotation = 16f)

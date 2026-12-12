@@ -25,6 +25,15 @@ fun LocalDate.dayMonthYear(): String = format(pattern("dMMMMyyyy"))
 /** "Sat, 14 Dec" */
 fun LocalDate.shortDay(): String = format(pattern("EEEdMMM"))
 
+/** "DEC", for the band across the top of a calendar page. */
+fun LocalDate.monthTag(): String {
+    val locale = Locale.getDefault()
+    return format(DateTimeFormatter.ofPattern("MMM", locale)).trimEnd('.').uppercase(locale)
+}
+
+/** "Thu", for the foot of a calendar page. */
+fun LocalDate.weekdayShort(): String = format(DateTimeFormatter.ofPattern("EEE", Locale.getDefault())).trimEnd('.')
+
 /** "December" when in [currentYear], otherwise "January 2027". */
 fun YearMonth.title(currentYear: Int): String =
     if (year == currentYear) format(pattern("LLLL")) else format(pattern("LLLLyyyy"))

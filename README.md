@@ -61,6 +61,7 @@ powershell -ExecutionPolicy Bypass -File scripts/publish-release.ps1
 
 | Version | What changed |
 |---|---|
+| 1.8 (build 9) | Each date sits inside its card: rows show the days left, a dotted line and a little calendar page; the big card does the same. |
 | 1.7 (build 8) | Settings → App updates: finds a newer version on GitHub and installs it. |
 | 1.6 (build 7) | Star and heart friends. Heart friends are always reminded, with a second nudge at 7 pm on the day. |
 | 1.5 | Favourites (database version 4). |
